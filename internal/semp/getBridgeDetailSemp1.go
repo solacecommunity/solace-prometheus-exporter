@@ -43,7 +43,9 @@ func (semp *Semp) GetBridgeDetailSemp1(ch chan<- PrometheusMetric, vpnFilter str
 								RemoteMessageVPN []struct {
 									VpnName                     string `xml:"vpn-name"`
 									RouterName                  string `xml:"router-name"`
+									ConnectViaAddrAndPort       string `xml:"connect-via-addr-and-port"`
 									AdminState                  string `xml:"admin-state"`
+									ConnectOrder                string `xml:"connect-order"`
 									Compressed                  string `xml:"compressed"`
 									SSL                         string `xml:"ssl"`
 									ConnectionState             string `xml:"connection-state"`
@@ -70,7 +72,7 @@ func (semp *Semp) GetBridgeDetailSemp1(ch chan<- PrometheusMetric, vpnFilter str
 		failReasons := []string{"Bridge disabled", "No remote message-vpns configured", "SMF service is disabled", "Msg Backbone is disabled",
 			"Local message-vpn is disabled", "Active-Standby Role Mismatch", "Invalid Active-Standby Role", "Redundancy Disabled", "Not active",
 			"Replication standby", "Remote message-vpns disabled", "Enforce-trusted-common-name but empty trust-common-name list", "SSL transport used but cipher-suite list is empty", "Authentication Scheme is Client-Certificate but no certificate is configured",
-			"Client-Certificate Authentication Scheme used but not all Remote Message VPNs use SSL", "Basic Authentication Scheme used but Basic Client Username not configured", "Cluster Down", "Cluster Link Down", ""}
+			"Client-Certificate Authentication Scheme used but not all Remote Message VPNs use SSL", "Basic Authentication Scheme used but Basic Client Username not configured", "Cluster Down", "Cluster Link Down", "", "Not in use"}
 		for _, bridge := range target.RPC.Show.Bridge.Bridges.Bridge {
 			bridgeName := bridge.BridgeName
 			vpnName := bridge.LocalVpnName
@@ -94,16 +96,17 @@ func (semp *Semp) GetBridgeDetailSemp1(ch chan<- PrometheusMetric, vpnFilter str
 			for _, remoteVpn := range bridge.RemoteMessageVPNList.RemoteMessageVPN {
 				remoteVpnName := remoteVpn.VpnName
 				remoteRouter := remoteVpn.RouterName
-				if remoteRouter == "" {
-					remoteRouter = bridge.ConnectedRemoteRouterName
+				if remoteRouter == "" { // remote VPN configured by address instead of router name
+					remoteRouter = remoteVpn.ConnectViaAddrAndPort
 				}
+				connectOrder := remoteVpn.ConnectOrder
 				compressed := remoteVpn.Compressed
 				ssl := remoteVpn.SSL
 				remoteQueueName := remoteVpn.QueueName
-				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_admin_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.AdminState, []string{"Enabled", "Disabled", "-", "N/A"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, compressed, ssl, remoteQueueName)
-				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_connection_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.ConnectionState, []string{"Down", "Up"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, remoteVpnName, localQueueName, remoteRouter, compressed, ssl, remoteQueueName)
-				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_last_conn_failure_reason"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.LastConnectionFailureReason, failReasons), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, compressed, ssl, remoteQueueName)
-				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_queue_bind_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.QueueBindState, []string{"Down", "Up"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, compressed, ssl, remoteQueueName)
+				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_admin_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.AdminState, []string{"Enabled", "Disabled", "-", "N/A"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, connectOrder, compressed, ssl, remoteQueueName)
+				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_connection_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.ConnectionState, []string{"Down", "Up"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, connectOrder, compressed, ssl, remoteQueueName)
+				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_last_conn_failure_reason"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.LastConnectionFailureReason, failReasons), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, connectOrder, compressed, ssl, remoteQueueName)
+				ch <- semp.NewMetric(MetricDesc["BridgeDetail"]["bridge_detail_remote_queue_bind_state"], prometheus.GaugeValue, encodeMetricMulti(remoteVpn.QueueBindState, []string{"Down", "Up"}), vpnName, bridgeName, connectedRemoteVpnName, connectedRemoteRouter, localQueueName, remoteVpnName, remoteRouter, connectOrder, compressed, ssl, remoteQueueName)
 			}
 		}
 	})
