@@ -233,6 +233,7 @@ The token file is deleted immediately after being read.
 | `VAULT_TOKEN_FILE` | Path to a one-shot token file (e.g. init-container wrapping). Deleted after read. |
 | `VAULT_CACERT` | CA certificate for TLS |
 | `VAULT_SKIP_VERIFY` | Skip TLS verification (`true`/`false`) |
+| `VAULT_ROLE_ID` | Enables AppRole authentication; see [AppRole authentication](#approle-authentication-self-rotating) |
 
 #### Dynamic secrets
 
@@ -247,6 +248,29 @@ Static secrets (plain KV fields, which don't carry a Vault lease) are cached for
 If the token from `VAULT_TOKEN` / `VAULT_TOKEN_FILE` is renewable, the exporter renews it in the background at half its remaining TTL. Before starting that loop, it looks the token up once (`auth/token/lookup-self`) to check whether it's actually renewable — a root token or other non-renewable token is never eligible for renewal, so the exporter logs this once and skips the loop entirely rather than retrying forever.
 
 If a renewal attempt itself fails (e.g. Vault is briefly unreachable), the exporter retries with exponential backoff — starting at 30s and doubling up to a 10-minute cap — instead of logging an error every 30 seconds indefinitely. Each delay is spread by ±20% of jitter so a fleet of exporters sharing one Vault doesn't retry in lockstep. The backoff resets after the next successful renewal.
+
+#### AppRole authentication (self-rotating)
+
+Set `VAULT_ROLE_ID` to authenticate with AppRole instead of a static token (`VAULT_TOKEN` / `VAULT_TOKEN_FILE` are then ignored). The exporter runs the whole chain itself, so tokens that expire (e.g. a 60-minute client token) never need a restart:
+
+1. A long-lived *secret-id fetch* orphan token generates a fresh secret ID.
+2. Role ID + secret ID log in and give the client token used to read secrets.
+3. The client token is replaced by a new login at half its lease.
+4. The orphan token is replaced through `auth/token/create-orphan` at half its TTL (so it never nears Vault's maximum token lifetime) and the new value is written back to `VAULT_SECRET_ID_FETCH_TOKEN_FILE`.
+
+| Variable | Purpose |
+|---|---|
+| `VAULT_ROLE_ID` | AppRole role ID. Setting it enables this mode |
+| `VAULT_APPROLE_ROLE_NAME` | Role name, used to build the secret-id path. Required unless `VAULT_SECRET_ID_PATH` is set |
+| `VAULT_APPROLE_MOUNT` | AppRole auth mount (default `approle`) |
+| `VAULT_SECRET_ID_PATH` | Full secret-id endpoint if it is not the standard one (default `auth/<mount>/role/<role>/secret-id`) |
+| `VAULT_SECRET_ID_FETCH_TOKEN` | Orphan token that fetches secret IDs. Seeds the token file; used as is if no file is set |
+| `VAULT_SECRET_ID_FETCH_TOKEN_FILE` | File holding the current orphan token. Read at startup (it wins over the env var) and rewritten on every rotation. Must be writable by the exporter user, so mount it read-write. Without it a rotated token lives in memory only and is lost on restart |
+| `VAULT_ORPHAN_TOKEN_REQUEST` | JSON body sent to `create-orphan`, e.g. `{"policies":["approle_secret_id_pol"],"meta":{"reason":"rotate"},"ttl":"72h"}` |
+| `VAULT_ORPHAN_TOKEN_REQUEST_FILE` | Same, read from a file (wins over the inline variable). If neither is set, the request is derived from the current orphan token via `lookup-self` (same policies, creation TTL and metadata) |
+| `VAULT_NAMESPACE` | Vault namespace, sent on every request |
+
+The orphan token's policy must allow creating a secret ID and `update` on `auth/token/create-orphan`. The orphan token's TTL is also how long the exporter can be down before it needs a new token, so a longer TTL (e.g. 72h) tolerates longer outages and a shorter one is safer. A failed rotation or login backs off from 30s to 10 minutes with jitter; a failed first login stops startup.
 
 #### Config examples
 

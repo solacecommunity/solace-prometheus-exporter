@@ -47,6 +47,7 @@ func hasVaultEnv() bool {
 	return os.Getenv("VAULT_ADDR") != "" ||
 		os.Getenv("VAULT_TOKEN") != "" ||
 		os.Getenv("VAULT_TOKEN_FILE") != "" ||
+		os.Getenv(envRoleID) != "" ||
 		os.Getenv("VAULT_CACERT") != "" ||
 		os.Getenv("VAULT_SKIP_VERIFY") != ""
 }
@@ -67,12 +68,22 @@ func newHashicorpBackend(ctx context.Context, cacheTTL time.Duration, logger *sl
 		return nil, fmt.Errorf("secret: failed to build vault client: %w", err)
 	}
 
+	b := &hashicorpBackend{client: client, logger: logger, cacheTTL: cacheTTL}
+
+	if appRoleConfigured() {
+		if os.Getenv("VAULT_TOKEN") != "" || os.Getenv("VAULT_TOKEN_FILE") != "" {
+			logger.Warn("VAULT_ROLE_ID is set; ignoring VAULT_TOKEN / VAULT_TOKEN_FILE and using AppRole authentication")
+		}
+		if err := startAppRole(ctx, client, logger); err != nil {
+			return nil, fmt.Errorf("secret: vault authentication failed: %w", err)
+		}
+		return b, nil
+	}
+
 	authenticated, err := authenticate(client, logger)
 	if err != nil {
 		return nil, fmt.Errorf("secret: vault authentication failed: %w", err)
 	}
-
-	b := &hashicorpBackend{client: client, logger: logger, cacheTTL: cacheTTL}
 
 	if authenticated {
 		maybeStartTokenRenewal(ctx, client, logger)
@@ -87,7 +98,7 @@ func newHashicorpBackend(ctx context.Context, cacheTTL time.Duration, logger *sl
 func maybeStartTokenRenewal(ctx context.Context, client *vaultapi.Client, logger *slog.Logger) {
 	renewable, ttlSeconds, err := lookupTokenRenewability(client)
 	if err != nil {
-		logger.Debug("Vault token lookup-self failed; attempting background renewal anyway", "err", err)
+		logger.Warn("Vault token lookup-self failed (the token may be invalid or expired); attempting background renewal anyway", "err", err)
 		startTokenRenewal(ctx, client, logger)
 		return
 	}
