@@ -240,7 +240,7 @@ target:
 | Appliance hardware | `Disk`, `Raid`, `Environment`, `Hardware`, `Alarm`, `ClockDetail`, `InterfaceHW` | Hardware-only metrics (enabled via `isHWBroker`). |
 | Message VPN      | `Vpn`, `VpnStats`, `VpnSpool`, `VpnReplication`, `ConfigSyncVpn`                   | Per-VPN state, throughput, spool usage and replication. |
 | Clients          | `Client`, `ClientStats`, `ClientConnections`, `ClientProfile`, `ClientSlowSubscriber`, `ClientMessageSpoolStats`, `ClientMessageSpoolEgress` | Connected clients, per-client stats, slow subscribers, per-client spool usage. |
-| Queues           | `QueueStats`, `QueueStatsV2`, `QueueDetails`, `QueueRates` *(deprecated)*          | Spooled messages/bytes, discards, redelivery and other per-queue counters. |
+| Queues           | `Queue`, `QueueStats`, `QueueStatsV2`, `QueueDetails`, `QueueRates` *(deprecated)*          | Spooled messages/bytes, discards, redelivery and other per-queue counters. |
 | Topic endpoints  | `TopicEndpointStats`, `TopicEndpointDetails`, `TopicEndpointRates` *(deprecated)*  | Per-topic-endpoint statistics and details. |
 | Bridges          | `Bridge`, `BridgeStats`, `BridgeDetail`, `BridgeRemote`, `BridgeClientCert`        | Bridge state, throughput, remote connections and client certificates. |
 | REST delivery    | `RdpInfo`, `RdpStats`, `RestConsumerStats`                                         | REST Delivery Point info/stats and REST consumer statistics. |

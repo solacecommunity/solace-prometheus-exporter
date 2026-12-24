@@ -606,6 +606,15 @@ var MetricDesc = map[string]Descriptions{
 		"bridge_total_ingress_discards":                 NewSemDesc("bridge_total_ingress_discards", NoSempV2Ready, "Total Ingress Discards", variableLabelsBridgeStats),
 		"bridge_total_egress_discards":                  NewSemDesc("bridge_total_egress_discards", NoSempV2Ready, "Total Egress Discards", variableLabelsBridgeStats),
 	},
+	"Queue": {
+		"queue_ingress_config_status": NewSemDesc("queue_ingress_config_status", NoSempV2Ready, "Queue ingress configuration status (0-Down, 1-Up).", variableLabelsVpnQueue),
+		"queue_egress_config_status":  NewSemDesc("queue_egress_config_status", NoSempV2Ready, "Queue egress configuration status (0-Down, 1-Up).", variableLabelsVpnQueue),
+		"queue_spool_quota_bytes":     NewSemDesc("queue_spool_quota_bytes", NoSempV2Ready, "Queue spool configured max disk usage in bytes.", variableLabelsVpnQueue),
+		"queue_spool_usage_bytes":     NewSemDesc("queue_spool_usage_bytes", NoSempV2Ready, "The size in bytes of all messages currently in the Queue.", variableLabelsVpnQueue),
+		"queue_spool_usage_msgs":      NewSemDesc("queue_spool_usage_msgs", NoSempV2Ready, "The count of all messages currently in the Queue.", variableLabelsVpnQueue),
+		"queue_binds":                 NewSemDesc("queue_binds", NoSempV2Ready, "Number of clients bound to queue.", variableLabelsVpnQueue),
+		"queue_subscriptions":         NewSemDesc("queue_subscriptions", NoSempV2Ready, "Number of subscriptions of the queue.", variableLabelsVpnQueue),
+	},
 	"QueueRates": {
 		"queue_rx_msg_rate":      NewSemDesc("queue_rx_msg_rate", NoSempV2Ready, "Rate of received messages.", variableLabelsVpnQueue),
 		"queue_tx_msg_rate":      NewSemDesc("queue_tx_msg_rate", NoSempV2Ready, "Rate of transmitted messages.", variableLabelsVpnQueue),
