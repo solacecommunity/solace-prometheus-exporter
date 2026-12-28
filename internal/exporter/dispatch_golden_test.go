@@ -44,7 +44,7 @@ var dispatchTargets = []string{
 	"ClientSlowSubscriber", "ClientSlowSubscriberV1", "ClientStats", "ClientStatsV1",
 	"ClientConnections", "ClientConnectionsV1", "ClientMessageSpoolStats", "ClientMessageSpoolStatsV1",
 	"ClientMessageSpoolEgress", "ClientMessageSpoolEgressV1", "ClusterLinks", "ClusterLinksV1",
-	"VpnStats", "VpnStatsV1", "BridgeStats", "BridgeStatsV1", "QueueRates", "QueueRatesV1",
+	"VpnStats", "VpnStatsV1", "BridgeStats", "BridgeStatsV1", "Queue", "QueueV1", "QueueRates", "QueueRatesV1",
 	"QueueStats", "QueueStatsV1", "QueueStatsV2", "QueueDetails", "QueueDetailsV1",
 	"TopicEndpointRates", "TopicEndpointRatesV1", "TopicEndpointStats", "TopicEndpointStatsV1",
 	"TopicEndpointDetails", "TopicEndpointDetailsV1", "RestConsumerStats", "RestConsumerStatsV1",

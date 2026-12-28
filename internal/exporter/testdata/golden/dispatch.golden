@@ -1170,6 +1170,18 @@ metric: solace_up{error="",endpoint="BridgeStatsV1"} 1
 ## BridgeStatsV1 hardware-broker
 request[1]: POST /SEMP <rpc><show><bridge><bridge-name-pattern>itemY</bridge-name-pattern><vpn-name-pattern>vpnX</vpn-name-pattern><stats/><count/><num-elements>11</num-elements></bridge></show></rpc>
 metric: solace_up{error="",endpoint="BridgeStatsV1"} 1
+## Queue software-broker
+request[1]: POST /SEMP <rpc><show><queue><name>itemY</name><vpn-name>vpnX</vpn-name><count/><num-elements>11</num-elements></queue></show></rpc>
+metric: solace_up{error="",endpoint="Queue"} 1
+## Queue hardware-broker
+request[1]: POST /SEMP <rpc><show><queue><name>itemY</name><vpn-name>vpnX</vpn-name><count/><num-elements>11</num-elements></queue></show></rpc>
+metric: solace_up{error="",endpoint="Queue"} 1
+## QueueV1 software-broker
+request[1]: POST /SEMP <rpc><show><queue><name>itemY</name><vpn-name>vpnX</vpn-name><count/><num-elements>11</num-elements></queue></show></rpc>
+metric: solace_up{error="",endpoint="QueueV1"} 1
+## QueueV1 hardware-broker
+request[1]: POST /SEMP <rpc><show><queue><name>itemY</name><vpn-name>vpnX</vpn-name><count/><num-elements>11</num-elements></queue></show></rpc>
+metric: solace_up{error="",endpoint="QueueV1"} 1
 ## QueueRates software-broker
 request[1]: POST /SEMP <rpc><show><queue><name>itemY</name><vpn-name>vpnX</vpn-name><rates/><count/><num-elements>11</num-elements></queue></show></rpc>
 metric: solace_up{error="",endpoint="QueueRates"} 1

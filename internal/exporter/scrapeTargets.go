@@ -68,6 +68,7 @@ var scrapeTargets = buildScrapeTargets([]targetRegistration{
 	target("ClusterLinks", anyBroker, byVpnAndItem((*semp.Semp).GetClusterLinksSemp1)),
 	target("VpnStats", anyBroker, byVpnPaged((*semp.Semp).GetVpnStatsSemp1)),
 	target("BridgeStats", anyBroker, byVpnAndItemPaged((*semp.Semp).GetBridgeStatsSemp1)),
+	target("Queue", anyBroker, byVpnAndItemPaged((*semp.Semp).GetQueueSemp1)),
 	target("QueueRates", anyBroker, byVpnAndItemPaged((*semp.Semp).GetQueueRatesSemp1)),
 	target("QueueStats", anyBroker, byVpnAndItemPaged((*semp.Semp).GetQueueStatsSemp1)),
 	targetWithoutV1Alias("QueueStatsV2", anyBroker, scrapeQueueStatsV2),

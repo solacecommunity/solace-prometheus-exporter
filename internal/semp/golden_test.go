@@ -146,6 +146,9 @@ var semp1Getters = map[string]semp1Getter{
 	"GetMqttSessionSemp1": func(s *Semp, ch chan<- PrometheusMetric, f filterArgs) (float64, error) {
 		return s.GetMqttSessionSemp1(ch, f.vpn, f.item, goldenPageSize)
 	},
+	"GetQueueSemp1": func(s *Semp, ch chan<- PrometheusMetric, f filterArgs) (float64, error) {
+		return s.GetQueueSemp1(ch, f.vpn, f.item, goldenPageSize)
+	},
 	"GetQueueDetailsSemp1": func(s *Semp, ch chan<- PrometheusMetric, f filterArgs) (float64, error) {
 		return s.GetQueueDetailsSemp1(ch, f.vpn, f.item, goldenPageSize)
 	},
